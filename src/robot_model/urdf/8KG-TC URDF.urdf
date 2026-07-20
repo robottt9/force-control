@@ -1,0 +1,985 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<robot
+  name="8KG-TC URDF">
+  
+  
+   <!-- ================= ROOT FIX ================= -->
+  <link name="world"/>
+
+  <joint name="world_joint" type="fixed">
+    <parent link="world"/>
+    <child link="base_link"/>
+  </joint>
+  
+  
+  <!-- ================= BASE ================= -->
+  <link
+    name="base_link">
+    <inertial>
+      <origin
+        xyz="1.1E-06 0.35724 0.030066"
+        rpy="0 0 0" />
+      <mass
+        value="90.477" />
+      <inertia
+        ixx="2.6873"
+        ixy="-2.3785E-07"
+        ixz="-0.0001997"
+        iyy="2.8325"
+        iyz="-2.7002E-06"
+        izz="2.677" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/base_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  
+  
+  <!-- ================= linkLJ1 ================= -->
+  <link
+    name="linkLJ1">
+    <inertial>
+      <origin
+        xyz="0.00056882 -0.004979 0.066834"
+        rpy="0 0 0" />
+      <mass
+        value="3.668" />
+      <inertia
+        ixx="0.0096544"
+        ixy="-8.1705E-05"
+        ixz="-0.0005355"
+        iyy="0.0086391"
+        iyz="-0.00033052"
+        izz="0.0058659" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/LJ1.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/LJ1.STL" />
+      </geometry>
+    </collision>
+  </link>
+  
+  
+   <!-- ================= jointLJ1 ================= -->
+  <joint
+    name="jointLJ1"
+    type="revolute">
+    <origin
+      xyz="0.1041 -0.030066 1.2"
+      rpy="-1.5708 0 -1.5708" />
+    <parent
+      link="base_link" />
+    <child
+      link="linkLJ1" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="-2.967"
+      upper="2.967"
+      effort="100"
+      velocity="1" />
+  </joint>
+  
+  
+   <!-- ================= linkLJ2 ================= -->
+  <link
+    name="linkLJ2">
+    <inertial>
+      <origin
+        xyz="-0.051648 -0.0016698 0.072732"
+        rpy="0 0 0" />
+      <mass
+        value="3.6927" />
+      <inertia
+        ixx="0.011429"
+        ixy="-1.2741E-06"
+        ixz="0.0024935"
+        iyy="0.011501"
+        iyz="-6.2861E-05"
+        izz="0.0078845" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/LJ2.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/LJ2.STL" />
+      </geometry>
+    </collision>
+  </link>
+  
+   <!-- ================= jointLJ2 ================= -->
+  <joint
+    name="jointLJ2"
+    type="revolute">
+    <origin
+      xyz="0.0528 0 0.1112"
+      rpy="0 0 0" />
+    <parent
+      link="linkLJ1" />
+    <child
+      link="linkLJ2" />
+    <axis
+      xyz="1 0 0" />
+    <limit
+      lower="-1.885"
+      upper="2.094"
+      effort="100"
+      velocity="1" />
+  </joint>
+   <!-- ================= linkLJ3 ================= -->
+  <link
+    name="linkLJ3">
+    <inertial>
+      <origin
+        xyz="0.0012078 0.001995 0.082667"
+        rpy="0 0 0" />
+      <mass
+        value="4.2248" />
+      <inertia
+        ixx="0.011659"
+        ixy="-0.00041702"
+        ixz="-0.0023695"
+        iyy="0.012712"
+        iyz="-0.0002377"
+        izz="0.009224" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/LJ3.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/LJ3.STL" />
+      </geometry>
+    </collision>
+  </link>
+  
+   <!-- ================= jointLJ3 ================= -->
+  <joint
+    name="jointLJ3"
+    type="revolute">
+    <origin
+      xyz="-0.0528 0 0.1613"
+      rpy="0 0 0" />
+    <parent
+      link="linkLJ2" />
+    <child
+      link="linkLJ3" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-2.967"
+      upper="2.967"
+      effort="100"
+      velocity="1" />
+  </joint>
+  
+   <!-- ================= linkLJ4 ================= -->
+  <link
+    name="linkLJ4">
+    <inertial>
+      <origin
+        xyz="-0.051317 -0.0081928 0.037735"
+        rpy="0 0 0" />
+      <mass
+        value="2.3509" />
+      <inertia
+        ixx="0.0066724"
+        ixy="-0.0001152"
+        ixz="0.00043257"
+        iyy="0.0061653"
+        iyz="0.00051646"
+        izz="0.004535" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/LJ4.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/LJ4.STL" />
+      </geometry>
+    </collision>
+  </link>
+  
+   <!-- ================= jointLJ4 ================= -->
+  <joint
+    name="jointLJ4"
+    type="revolute">
+    <origin
+      xyz="0.0528 0.015 0.1637"
+      rpy="0 0 0" />
+    <parent
+      link="linkLJ3" />
+    <child
+      link="linkLJ4" />
+    <axis
+      xyz="1 0 0" />
+    <limit
+      lower="-1.571"
+      upper="2.618"
+      effort="100"
+      velocity="1" />
+  </joint>
+  
+   <!-- ================= linkLJ5 ================= -->
+  <link
+    name="linkLJ5">
+    <inertial>
+      <origin
+        xyz="0.0045279 -2.6568E-05 0.075487"
+        rpy="0 0 0" />
+      <mass
+        value="2.8467" />
+      <inertia
+        ixx="0.0067694"
+        ixy="1.9596E-07"
+        ixz="0.00072079"
+        iyy="0.0064746"
+        iyz="-9.3208E-07"
+        izz="0.0032308" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/LJ5.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/LJ5.STL" />
+      </geometry>
+    </collision>
+  </link>
+  
+   <!-- ================= jointLJ5 ================= -->
+  <joint
+    name="jointLJ5"
+    type="revolute">
+    <origin
+      xyz="-0.0528 -0.015 0.1235"
+      rpy="0 0 0" />
+    <parent
+      link="linkLJ4" />
+    <child
+      link="linkLJ5" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="-2.967"
+      upper="2.967"
+      effort="100"
+      velocity="1" />
+  </joint>
+  
+  <link
+    name="linkLJ6">
+    <inertial>
+      <origin
+        xyz="-0.040048 -0.0012236 1.9755E-05"
+        rpy="0 0 0" />
+      <mass
+        value="0.89839" />
+      <inertia
+        ixx="0.00093825"
+        ixy="-2.952E-06"
+        ixz="8.1559E-09"
+        iyy="0.0011628"
+        iyz="5.1441E-07"
+        izz="0.0011146" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/LJ6.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/LJ6.STL" />
+      </geometry>
+    </collision>
+  </link>
+  
+  
+  <joint
+    name="jointLJ6"
+    type="revolute">
+    <origin
+      xyz="0.04 0 0.1765"
+      rpy="0 0 0" />
+    <parent
+      link="linkLJ5" />
+    <child
+      link="linkLJ6" />
+    <axis
+      xyz="1 0 0" />
+    <limit
+      lower="-1.047"
+      upper="1.047"
+      effort="100"
+      velocity="1" />
+  </joint>
+  
+  
+  
+  <link
+    name="linkLJ7">
+    <inertial>
+      <origin
+        xyz="1.8083E-06 0.043327 0.15018"
+        rpy="0 0 0" />
+      <mass
+        value="11.215" />
+      <inertia
+        ixx="0.026093"
+        ixy="-1.0875E-05"
+        ixz="-2.7402E-07"
+        iyy="0.02603"
+        iyz="-0.00016238"
+        izz="0.044213" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/LJ7.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.8902 0.8902 0.91373 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/LJ7.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="jointLJ7"
+    type="revolute">
+    <origin
+      xyz="-0.04 -0.0433 0"
+      rpy="0 0 0" />
+    <parent
+      link="linkLJ6" />
+    <child
+      link="linkLJ7" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-1.885"
+      upper="1.885"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="linkRJ1">
+    <inertial>
+      <origin
+        xyz="0.00056882 -0.004979 0.066834"
+        rpy="0 0 0" />
+      <mass
+        value="3.668" />
+      <inertia
+        ixx="0.0096544"
+        ixy="-8.1705E-05"
+        ixz="-0.0005355"
+        iyy="0.0086391"
+        iyz="-0.00033052"
+        izz="0.0058659" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/RJ1.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/RJ1.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="jointRJ1"
+    type="revolute">
+    <origin
+      xyz="-0.1041 -0.030066 1.2"
+      rpy="1.5708 0 -1.5708" />
+    <parent
+      link="base_link" />
+    <child
+      link="linkRJ1" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="-2.967"
+      upper="2.967"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="linkRJ2">
+    <inertial>
+      <origin
+        xyz="0.051648 0.0016698 0.072732"
+        rpy="0 0 0" />
+      <mass
+        value="3.6927" />
+      <inertia
+        ixx="0.011429"
+        ixy="-1.2741E-06"
+        ixz="-0.0024935"
+        iyy="0.011501"
+        iyz="6.2861E-05"
+        izz="0.0078845" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/RJ2.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/RJ2.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="jointRJ2"
+    type="revolute">
+    <origin
+      xyz="-0.0528 0 0.1112"
+      rpy="0 0 0" />
+    <parent
+      link="linkRJ1" />
+    <child
+      link="linkRJ2" />
+    <axis
+      xyz="-1 0 0" />
+    <limit
+      lower="-1.885"
+      upper="2.094"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="linkRJ3">
+    <inertial>
+      <origin
+        xyz="-0.0012078 -0.001995 0.082667"
+        rpy="0 0 0" />
+      <mass
+        value="4.2248" />
+      <inertia
+        ixx="0.011659"
+        ixy="-0.00041702"
+        ixz="0.0023695"
+        iyy="0.012712"
+        iyz="0.0002377"
+        izz="0.009224" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/RJ3.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/RJ3.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="jointRJ3"
+    type="revolute">
+    <origin
+      xyz="0.0528 0 0.1613"
+      rpy="0 0 0" />
+    <parent
+      link="linkRJ2" />
+    <child
+      link="linkRJ3" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-2.967"
+      upper="2.967"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="linkRJ4">
+    <inertial>
+      <origin
+        xyz="0.051317 0.0081928 0.037735"
+        rpy="0 0 0" />
+      <mass
+        value="2.3509" />
+      <inertia
+        ixx="0.0066724"
+        ixy="-0.0001152"
+        ixz="-0.00043257"
+        iyy="0.0061653"
+        iyz="-0.00051646"
+        izz="0.004535" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/RJ4.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/RJ4.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="jointRJ4"
+    type="revolute">
+    <origin
+      xyz="-0.0528 -0.015 0.1637"
+      rpy="0 0 0" />
+    <parent
+      link="linkRJ3" />
+    <child
+      link="linkRJ4" />
+    <axis
+      xyz="-1 0 0" />
+    <limit
+      lower="-1.571"
+      upper="2.618"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="linkRJ5">
+    <inertial>
+      <origin
+        xyz="-0.0045279 2.6568E-05 0.075487"
+        rpy="0 0 0" />
+      <mass
+        value="2.8467" />
+      <inertia
+        ixx="0.0067694"
+        ixy="1.9592E-07"
+        ixz="-0.00072079"
+        iyy="0.0064746"
+        iyz="9.3201E-07"
+        izz="0.0032308" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/RJ5.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/RJ5.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="jointRJ5"
+    type="revolute">
+    <origin
+      xyz="0.0528 0.015 0.1235"
+      rpy="0 0 0" />
+    <parent
+      link="linkRJ4" />
+    <child
+      link="linkRJ5" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="-2.967"
+      upper="2.967"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="linkRJ6">
+    <inertial>
+      <origin
+        xyz="0.040048 0.0012236 1.9755E-05"
+        rpy="0 0 0" />
+      <mass
+        value="0.89839" />
+      <inertia
+        ixx="0.00093825"
+        ixy="-2.952E-06"
+        ixz="-8.1559E-09"
+        iyy="0.0011628"
+        iyz="-5.1441E-07"
+        izz="0.0011146" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/RJ6.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/RJ6.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="jointRJ6"
+    type="revolute">
+    <origin
+      xyz="-0.04 0 0.1765"
+      rpy="0 0 0" />
+    <parent
+      link="linkRJ5" />
+    <child
+      link="linkRJ6" />
+    <axis
+      xyz="-1 0 0" />
+    <limit
+      lower="-1.047"
+      upper="1.047"
+      effort="100"
+      velocity="1" />
+  </joint>
+  <link
+    name="linkRJ7">
+    <inertial>
+      <origin
+        xyz="-1.8083E-06 -0.043327 0.15018"
+        rpy="0 0 0" />
+      <mass
+        value="11.215" />
+      <inertia
+        ixx="0.026093"
+        ixy="-1.0875E-05"
+        ixz="2.7402E-07"
+        iyy="0.02603"
+        iyz="0.00016238"
+        izz="0.044213" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/RJ7.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.8902 0.8902 0.91373 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_model/meshes/RJ7.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="jointRJ7"
+    type="revolute">
+    <origin
+      xyz="0.04 0.0433 0"
+      rpy="0 0 0" />
+    <parent
+      link="linkRJ6" />
+    <child
+      link="linkRJ7" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-1.885"
+      upper="1.885"
+      effort="100"
+      velocity="1" />
+  </joint>
+
+  
+
+  <ros2_control name="GazeboSystem" type="system">
+    <hardware>
+       <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+    </hardware>
+    <joint name="jointLJ1">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+        
+    </joint>
+    <joint name="jointLJ2">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+
+    </joint>
+    <joint name="jointLJ3">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="jointLJ4">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="jointLJ5">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="jointLJ6">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="jointLJ7">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+     <joint name="jointRJ1">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+    </joint>
+    <joint name="jointRJ2">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="jointRJ3">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="jointRJ4">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="jointRJ5">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="jointRJ6">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="jointRJ7">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>   
+  </ros2_control>
+
+
+
+  <gazebo>
+    <plugin filename="libgazebo_ros2_control.so" name="gazebo_ros2_control">
+      <parameters>/home/standard/ziyan_ws/src/robot_model/config/ziyan_controllers.yaml</parameters>
+    </plugin>
+  </gazebo> 
+</robot>

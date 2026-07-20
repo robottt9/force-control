@@ -1,0 +1,43 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 1000
+    use_sim_time: true
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+arm_controller:
+  ros__parameters:
+    joints:
+      - joint1
+      - joint2
+      - joint3
+      - joint4
+      - joint5
+      - joint6
+
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+
+    # 与 Rebot 实物上电零位保持一致，便于后续从仿真过渡到实物。
+    initial_positions:
+      joint1: 0.0
+      joint2: 0.0
+      joint3: 0.0
+      joint4: 0.0
+      joint5: 0.0
+      joint6: 0.0
+
+    gains:
+      joint1: {p: 300.0, i: 0.0, d: 15.0}
+      joint2: {p: 300.0, i: 0.0, d: 15.0}
+      joint3: {p: 260.0, i: 0.0, d: 13.0}
+      joint4: {p: 180.0, i: 0.0, d: 9.0}
+      joint5: {p: 150.0, i: 0.0, d: 8.0}
+      joint6: {p: 120.0, i: 0.0, d: 6.0}
