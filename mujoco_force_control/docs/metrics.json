@@ -1,0 +1,64 @@
+{
+  "metrics": {
+    "force_rmse_n": 0.003906720868320382,
+    "force_mae_n": 0.0037128192372752554,
+    "second_step_overshoot_n": 0.008083980133285706,
+    "contact_ratio": 1.0,
+    "max_joint_torque_nm": 7.095222912609275,
+    "torque_saturation_ratio": 0.0,
+    "max_xy_tracking_error_mm": 0.3438962728382721
+  },
+  "simulation": {
+    "duration": 8.0,
+    "hold_duration": 1.0,
+    "approach_end": 2.8,
+    "force_step_time": 5.4,
+    "first_force": 5.0,
+    "second_force": 9.0,
+    "force_ramp_duration": 0.55,
+    "table_clearance": 0.04,
+    "precontact_gap": 0.0002,
+    "contact_radius": 0.018,
+    "realtime": false
+  },
+  "controller": {
+    "translational_stiffness": [
+      420.0,
+      420.0,
+      320.0
+    ],
+    "translational_damping": [
+      42.0,
+      42.0,
+      32.0
+    ],
+    "rotational_stiffness": [
+      22.0,
+      22.0,
+      16.0
+    ],
+    "rotational_damping": [
+      4.5,
+      4.5,
+      3.5
+    ],
+    "force_kp": 0.15,
+    "force_ki": 4.0,
+    "force_integral_limit": 2.5,
+    "force_command_limit": 22.0,
+    "contact_damping": 40.0,
+    "joint_torque_limits": [
+      22.0,
+      22.0,
+      22.0,
+      5.5,
+      5.5,
+      5.5
+    ],
+    "nullspace_stiffness": 2.0,
+    "nullspace_damping": 0.35,
+    "jacobian_damping": 0.04,
+    "max_penetration": 0.018,
+    "penetration_stiffness": 1500.0
+  }
+}
