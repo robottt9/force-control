@@ -20,25 +20,34 @@ class SimulationConfig:
     duration: float = 8.0
     hold_duration: float = 1.0
     approach_end: float = 2.8
+    contact_start_time: float = 3.2
     force_step_time: float = 5.4
     first_force: float = 5.0
     second_force: float = 9.0
     force_ramp_duration: float = 0.55
-    table_clearance: float = 0.040
+    wall_clearance: float = 0.040
     precontact_gap: float = 0.0002
     contact_radius: float = 0.018
     realtime: bool = False
 
     def validate(self) -> None:
-        if not (0.0 <= self.hold_duration < self.approach_end < self.duration):
-            raise ValueError("phase times must satisfy hold < approach < duration")
-        if not (self.approach_end < self.force_step_time < self.duration):
+        if not (
+            0.0
+            <= self.hold_duration
+            < self.approach_end
+            < self.contact_start_time
+            < self.duration
+        ):
+            raise ValueError(
+                "phase times must satisfy hold < approach < contact < duration"
+            )
+        if not (self.contact_start_time < self.force_step_time < self.duration):
             raise ValueError("force_step_time must be inside the force phase")
         if min(self.first_force, self.second_force) < 0.0:
             raise ValueError("target forces must be non-negative")
         if self.force_ramp_duration <= 0.0:
             raise ValueError("force_ramp_duration must be positive")
-        if self.approach_end + self.force_ramp_duration >= self.force_step_time:
+        if self.contact_start_time + self.force_ramp_duration >= self.force_step_time:
             raise ValueError("the first force ramp must finish before force_step_time")
 
 
@@ -48,8 +57,8 @@ class SimulationResult:
     samples: np.ndarray
     metrics: dict[str, float]
     model_path: Path
-    table_height: float
-    table_position: np.ndarray
+    wall_surface_x: float
+    wall_position: np.ndarray
     final_data: mujoco.MjData
 
 
@@ -83,11 +92,11 @@ def _metrics(samples: np.ndarray, columns: list[str], cfg: SimulationConfig) -> 
     contact = samples[:, idx["contact"]] > 0.5
     max_tau = samples[:, idx["max_abs_tau_nm"]]
     saturation = samples[:, idx["torque_saturated"]] > 0.5
-    xy_error = samples[:, idx["xy_error_m"]]
+    tangential_error = samples[:, idx["tangential_error_m"]]
 
     evaluation = (
         (
-            (time_values >= cfg.approach_end + cfg.force_ramp_duration + 0.25)
+            (time_values >= cfg.contact_start_time + cfg.force_ramp_duration + 0.25)
             & (time_values < cfg.force_step_time - 0.1)
         )
         | (time_values >= cfg.force_step_time + cfg.force_ramp_duration + 0.3)
@@ -103,17 +112,30 @@ def _metrics(samples: np.ndarray, columns: list[str], cfg: SimulationConfig) -> 
         if second_values.size
         else float("nan")
     )
-    force_phase = time_values >= cfg.approach_end + cfg.force_ramp_duration
+    first_contact = (
+        (time_values >= cfg.contact_start_time)
+        & (time_values < cfg.force_step_time)
+    )
+    first_contact_values = measured[first_contact]
+    first_contact_peak = (
+        float(np.max(first_contact_values))
+        if first_contact_values.size
+        else float("nan")
+    )
+    force_phase = time_values >= cfg.contact_start_time + cfg.force_ramp_duration
     contact_ratio = float(np.mean(contact[force_phase])) if np.any(force_phase) else 0.0
 
     return {
         "force_rmse_n": force_rmse,
         "force_mae_n": force_mae,
+        "first_contact_peak_n": first_contact_peak,
         "second_step_overshoot_n": overshoot,
         "contact_ratio": contact_ratio,
         "max_joint_torque_nm": float(np.max(max_tau)),
         "torque_saturation_ratio": float(np.mean(saturation)),
-        "max_xy_tracking_error_mm": float(np.max(xy_error) * 1000.0),
+        "max_tangential_tracking_error_mm": float(
+            np.max(tangential_error) * 1000.0
+        ),
     }
 
 
@@ -134,8 +156,8 @@ def run_simulation(
     key_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_KEY, "home")
     site_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, "ee_site")
     ee_geom_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "ee_collision")
-    table_geom_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "contact_table")
-    if min(key_id, site_id, ee_geom_id, table_geom_id) < 0:
+    wall_geom_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "contact_wall")
+    if min(key_id, site_id, ee_geom_id, wall_geom_id) < 0:
         raise ValueError("model is missing a required keyframe, site, or contact geom")
 
     mujoco.mj_resetDataKeyframe(model, data, key_id)
@@ -143,15 +165,16 @@ def run_simulation(
     initial_q = data.qpos.copy()
     initial_position = data.site_xpos[site_id].copy()
     initial_rotation = data.site_xmat[site_id].reshape(3, 3).copy()
-    table_height = float(initial_position[2] - cfg.table_clearance)
-    table_position = np.array(
+    contact_normal = np.array([1.0, 0.0, 0.0])
+    wall_surface_x = float(initial_position[0] + cfg.wall_clearance)
+    wall_position = np.array(
         [
-            initial_position[0],
+            wall_surface_x + model.geom_size[wall_geom_id, 0],
             initial_position[1],
-            table_height - model.geom_size[table_geom_id, 2],
+            model.geom_size[wall_geom_id, 2],
         ]
     )
-    model.geom_pos[table_geom_id] = table_position
+    model.geom_pos[wall_geom_id] = wall_position
     mujoco.mj_forward(model, data)
 
     controller = CartesianHybridController(controller_config)
@@ -168,12 +191,12 @@ def run_simulation(
         "target_x_m",
         "target_y_m",
         "target_z_m",
-        "surface_z_m",
+        "surface_x_m",
         "force_target_n",
         "force_measured_n",
         "normal_command_n",
         "max_abs_tau_nm",
-        "xy_error_m",
+        "tangential_error_m",
         "contact",
         "torque_saturated",
     ]
@@ -195,11 +218,14 @@ def run_simulation(
             jacobian = np.vstack([jacp, jacr])
             twist = jacobian @ data.qvel
             measured_force = _contact_normal_force(
-                model, data, ee_geom_id, table_geom_id
+                model, data, ee_geom_id, wall_geom_id
             )
 
             target_position = initial_position.copy()
-            force_mode = now >= cfg.approach_end
+            force_mode = now >= cfg.contact_start_time
+            precontact_x = (
+                wall_surface_x - cfg.contact_radius - cfg.precontact_gap
+            )
             if now < cfg.hold_duration:
                 phase = 0.0
                 force_target = 0.0
@@ -209,20 +235,21 @@ def run_simulation(
                     (now - cfg.hold_duration)
                     / (cfg.approach_end - cfg.hold_duration)
                 )
-                precontact_height = (
-                    table_height + cfg.contact_radius + cfg.precontact_gap
-                )
-                target_position[2] = (
-                    (1.0 - progress) * initial_position[2]
-                    + progress * precontact_height
+                target_position[0] = (
+                    (1.0 - progress) * initial_position[0]
+                    + progress * precontact_x
                 )
                 force_target = 0.0
+            elif now < cfg.contact_start_time:
+                phase = 2.0
+                target_position[0] = precontact_x
+                force_target = 0.0
             else:
-                phase = 2.0 if now < cfg.force_step_time else 3.0
-                target_position[2] = table_height + cfg.contact_radius
-                if now < cfg.approach_end + cfg.force_ramp_duration:
+                phase = 3.0 if now < cfg.force_step_time else 4.0
+                target_position[0] = wall_surface_x - cfg.contact_radius
+                if now < cfg.contact_start_time + cfg.force_ramp_duration:
                     force_progress = _smoothstep(
-                        (now - cfg.approach_end) / cfg.force_ramp_duration
+                        (now - cfg.contact_start_time) / cfg.force_ramp_duration
                     )
                     force_target = cfg.first_force * force_progress
                 elif now < cfg.force_step_time:
@@ -251,24 +278,27 @@ def run_simulation(
                 force_mode=force_mode,
                 target_normal_force=force_target,
                 measured_normal_force=measured_force,
-                surface_height=table_height,
+                surface_coordinate=wall_surface_x,
+                contact_normal=contact_normal,
                 contact_radius=cfg.contact_radius,
             )
             data.qfrc_applied[:] = torque
 
-            xy_error = float(np.linalg.norm(position[:2] - initial_position[:2]))
+            tangential_error = float(
+                np.linalg.norm(position[1:] - initial_position[1:])
+            )
             records.append(
                 [
                     now,
                     phase,
                     *position.tolist(),
                     *target_position.tolist(),
-                    table_height,
+                    wall_surface_x,
                     force_target,
                     measured_force,
                     float(diagnostics["normal_command"]),
                     float(np.max(np.abs(torque))),
-                    xy_error,
+                    tangential_error,
                     float(measured_force > 0.05),
                     float(diagnostics["torque_saturated"]),
                 ]
@@ -293,8 +323,8 @@ def run_simulation(
         samples=samples,
         metrics=_metrics(samples, columns, cfg),
         model_path=model_path,
-        table_height=table_height,
-        table_position=table_position,
+        wall_surface_x=wall_surface_x,
+        wall_position=wall_position,
         final_data=data,
     )
 

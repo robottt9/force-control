@@ -17,7 +17,7 @@ def _default_model() -> Path:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Run hybrid Cartesian position/force control on the reBot MuJoCo model."
+        description="Run reBot hybrid position/force control against a vertical MuJoCo wall."
     )
     parser.add_argument("--model", type=Path, default=_default_model())
     parser.add_argument("--output", type=Path, default=Path("outputs/demo"))

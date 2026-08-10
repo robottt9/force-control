@@ -105,7 +105,7 @@ class CartesianHybridController:
             float(target_force)
             + float(self.config.force_kp) * error
             + float(self.config.force_ki) * self.force_integral
-            + float(self.config.contact_damping) * normal_velocity
+            - float(self.config.contact_damping) * normal_velocity
         )
         return float(np.clip(command, 0.0, self.config.force_command_limit))
 
@@ -126,7 +126,8 @@ class CartesianHybridController:
         force_mode: bool,
         target_normal_force: float,
         measured_normal_force: float,
-        surface_height: float,
+        surface_coordinate: float,
+        contact_normal: np.ndarray,
         contact_radius: float,
     ) -> tuple[np.ndarray, dict[str, np.ndarray | float]]:
         cfg = self.config
@@ -137,6 +138,11 @@ class CartesianHybridController:
         bias_torque = _vector(bias_torque, 6, "bias_torque")
         target_position = _vector(target_position, 3, "target_position")
         posture_target = _vector(posture_target, 6, "posture_target")
+        contact_normal = _vector(contact_normal, 3, "contact_normal")
+        normal_norm = float(np.linalg.norm(contact_normal))
+        if normal_norm < 1e-9:
+            raise ValueError("contact_normal must be non-zero")
+        contact_normal = contact_normal / normal_norm
         jacobian = np.asarray(jacobian, dtype=float).reshape(6, 6)
 
         linear_velocity = twist[:3]
@@ -153,20 +159,23 @@ class CartesianHybridController:
             normal_command = self._normal_force_command(
                 target_normal_force,
                 measured_normal_force,
-                linear_velocity[2],
+                float(contact_normal @ linear_velocity),
                 dt,
             )
-            force_xyz[2] = -normal_command
-
-            minimum_center_height = (
-                float(surface_height)
-                + float(contact_radius)
-                - float(cfg.max_penetration)
+            force_xyz += contact_normal * (
+                normal_command - float(contact_normal @ force_xyz)
             )
-            if position[2] < minimum_center_height:
-                force_xyz[2] += (
+
+            maximum_center_coordinate = (
+                float(surface_coordinate)
+                - float(contact_radius)
+                + float(cfg.max_penetration)
+            )
+            center_coordinate = float(contact_normal @ position)
+            if center_coordinate > maximum_center_coordinate:
+                force_xyz -= contact_normal * (
                     cfg.penetration_stiffness
-                    * (minimum_center_height - position[2])
+                    * (center_coordinate - maximum_center_coordinate)
                 )
 
         moment_xyz = (

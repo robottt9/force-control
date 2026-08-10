@@ -1,6 +1,6 @@
 # reBot Arm MuJoCo 混合位置/力控制
 
-基于 reBot Arm B601-DM 机械臂模型实现的 MuJoCo 力控仿真。项目覆盖从自由空间接近到稳定接触的完整闭环：自由空间保持六维末端位姿，接触后控制法向力，同时保持切向位置和末端姿态。
+基于 reBot Arm B601-DM 机械臂模型实现的 MuJoCo 竖直墙面力控仿真。项目覆盖从自由空间接近到稳定接触的完整闭环：机械臂沿 `+x` 方向接近软墙，接触后控制墙面法向力，同时保持 `y-z` 平面位置和末端姿态。
 
 ![reBot MuJoCo 接触场景](docs/simulation_snapshot.png)
 
@@ -9,11 +9,12 @@
 默认实验依次执行：
 
 1. `0-1.0 s`：保持初始位姿；
-2. `1.0-2.8 s`：五次多项式平滑接近工作台；
-3. `2.8-3.35 s`：法向力由 0 N 平滑过渡至 5 N；
-4. `3.35-5.4 s`：保持 5 N；
-5. `5.4-5.95 s`：法向力由 5 N 平滑过渡至 9 N；
-6. `5.95-8.0 s`：保持 9 N。
+2. `1.0-2.8 s`：五次多项式平滑接近竖直墙面；
+3. `2.8-3.2 s`：停在预接触点，等待末端速度衰减；
+4. `3.2-3.75 s`：法向力由 0 N 平滑过渡至 5 N；
+5. `3.75-5.4 s`：保持 5 N；
+6. `5.4-5.95 s`：法向力由 5 N 平滑过渡至 9 N；
+7. `5.95-8.0 s`：保持 9 N。
 
 ![位置与力控制结果](docs/force_control_results.png)
 
@@ -21,13 +22,14 @@
 
 | 指标 | 结果 |
 | --- | ---: |
-| 稳态法向力 RMSE | 0.0039 N |
-| 稳态法向力 MAE | 0.0037 N |
-| 第二次力过渡超调 | 0.0081 N |
+| 稳态法向力 RMSE | 0.0120 N |
+| 稳态法向力 MAE | 0.0074 N |
+| 首次触墙峰值 | 5.0491 N |
+| 第二次力过渡超调 | 0.0750 N |
 | 稳态接触保持率 | 100% |
-| 最大关节力矩 | 7.0952 N·m |
+| 最大关节力矩 | 6.9427 N·m |
 | 力矩饱和占比 | 0% |
-| 最大切向位置误差 | 0.3439 mm |
+| 最大墙面切向位置误差 | 0.3933 mm |
 
 这些数值用于验证算法实现和实验可重复性。MuJoCo 中的接触力可直接读取，模型也没有真实系统的传感器噪声、结构柔性、摩擦误差和通信时延，因此不能把上述结果解释为实机性能。
 
@@ -46,7 +48,7 @@ M_o = K_o e_R - D_o omega
 F_n = sat(F_d + K_fp(F_d - F_m) + K_fi integral(F_d - F_m) + D_f v_n)
 ```
 
-控制器将法向轴替换为 `-F_n`，切向位置和三轴姿态仍由阻抗环控制。最终关节指令为：
+控制器将墙面法向 `+x` 轴替换为 `F_n`，`y-z` 切向位置和三轴姿态仍由阻抗环控制。最终关节指令为：
 
 ```text
 tau = h(q, q_dot) + J^T W + N tau_posture
@@ -70,16 +72,48 @@ flowchart LR
     J --> E
 ```
 
-## 快速运行
+墙体使用有限尺寸的竖直 box，近表面位于末端初始位置前方 `40 mm`。墙面接触参数模拟薄柔性垫；模型中只有 `ee_collision` 和 `contact_wall` 具备碰撞属性，集成测试会拒绝任何其他碰撞对。
+
+## 从终端打开 MuJoCo
 
 需要 Python 3.10 或更高版本。项目依赖 `mujoco`、`numpy` 和 `matplotlib`。
+
+在终端中运行完整力控并打开 MuJoCo Viewer：
 
 ```bash
 cd mujoco_force_control
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -e .
-rebot-force-demo
+rebot-force-demo --viewer --duration 120
+```
+
+如果当前环境已经装好依赖，可以直接运行：
+
+```bash
+cd /home/standard/exam/robot-arm-demo-publish/mujoco_force_control
+./run_mujoco_viewer.sh
+```
+
+脚本默认运行 120 秒；例如 `./run_mujoco_viewer.sh 600` 会保持 Viewer 运行 10 分钟。等价的完整命令是：
+
+```bash
+PYTHONPATH=src python3 -m rebot_force_control --viewer --duration 120
+```
+
+只打开 MJCF 模型、不运行控制器：
+
+```bash
+cd /home/standard/exam/robot-arm-demo-publish/mujoco_force_control
+python3 -m mujoco.viewer --mjcf=models/rebot_b601_force.xml
+```
+
+## 数据输出
+
+无 Viewer 运行默认实验：
+
+```bash
+PYTHONPATH=src python3 -m rebot_force_control --output outputs/demo
 ```
 
 默认输出位于 `outputs/demo/`：
@@ -92,12 +126,6 @@ rebot-force-demo
 
 ```bash
 MUJOCO_GL=egl rebot-force-demo --snapshot
-```
-
-本地有图形桌面时可打开交互式 MuJoCo viewer：
-
-```bash
-rebot-force-demo --viewer
 ```
 
 目标力和斜坡时间可以直接修改：
@@ -120,13 +148,14 @@ PYTHONPATH=src python3 -m rebot_force_control --output outputs/demo
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
 
-测试覆盖旋转误差、零误差偏置补偿、力误差方向、关节力矩限幅、参数校验，以及实际 Rebot 模型的短时接触集成仿真。
+测试覆盖旋转误差、零误差偏置补偿、墙面力方向、关节力矩限幅、参数校验，以及实际 Rebot 模型的短时接触集成仿真。集成测试明确断言唯一碰撞对为末端接触球和竖直墙面。
 
 ## 目录结构
 
 ```text
 mujoco_force_control/
 ├── models/rebot_b601_force.xml     # Rebot 动力学、网格与接触场景
+├── run_mujoco_viewer.sh            # 终端一键启动交互式 Viewer
 ├── src/rebot_force_control/
 │   ├── controller.py               # 混合位置/力控制器
 │   ├── simulation.py               # 实验阶段、数据记录与指标

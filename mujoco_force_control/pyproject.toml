@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "rebot-mujoco-force-control"
 version = "0.1.0"
-description = "Hybrid Cartesian position/force control for the reBot Arm B601-DM in MuJoCo"
+description = "Vertical-wall hybrid force control for the reBot Arm B601-DM in MuJoCo"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [

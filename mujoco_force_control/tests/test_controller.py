@@ -25,7 +25,8 @@ def _inputs():
         "force_mode": False,
         "target_normal_force": 0.0,
         "measured_normal_force": 0.0,
-        "surface_height": 0.38,
+        "surface_coordinate": 0.34,
+        "contact_normal": np.array([1.0, 0.0, 0.0]),
         "contact_radius": 0.018,
     }
 
@@ -53,6 +54,16 @@ class ControllerTest(unittest.TestCase):
         values["measured_normal_force"] = 7.0
         _, near = controller.compute(**values)
         self.assertGreater(low["normal_command"], near["normal_command"])
+
+    def test_wall_force_points_along_positive_x(self):
+        controller = CartesianHybridController()
+        values = _inputs()
+        values.update(force_mode=True, target_normal_force=5.0)
+        torque, _ = controller.compute(**values)
+
+        self.assertGreater(torque[0], 0.0)
+        self.assertAlmostEqual(torque[1], 0.0)
+        self.assertAlmostEqual(torque[2], 0.0)
 
     def test_joint_torque_is_limited(self):
         config = ControllerConfig(joint_torque_limits=np.ones(6))

@@ -1,4 +1,4 @@
-<mujoco model="reBot Arm B601-DM force control">
+<mujoco model="reBot Arm B601-DM vertical wall force control">
   <compiler angle="radian" meshdir="../../src/robot_model/meshes/rebot_dm"/>
   <option timestep="0.001" gravity="0 0 -9.81" integrator="implicitfast" cone="elliptic">
     <flag contact="enable" gravity="enable"/>
@@ -26,16 +26,16 @@
     <mesh name="link6" content_type="model/stl" file="link6.STL"/>
     <mesh name="end_link" content_type="model/stl" file="end_link.STL"/>
     <material name="robot" rgba="0.42 0.47 0.50 1" metallic="0.12" roughness="0.58"/>
-    <material name="table" rgba="0.08 0.29 0.34 1" metallic="0.04" roughness="0.75"/>
+    <material name="wall" rgba="0.08 0.29 0.34 1" metallic="0.04" roughness="0.75"/>
   </asset>
 
   <worldbody>
     <light name="key" pos="0.2 -0.5 1.2" dir="0.1 0.2 -1" directional="true"/>
     <light name="fill" pos="-0.6 0.4 0.8" dir="0.5 -0.2 -0.7" directional="true" diffuse="0.35 0.35 0.35"/>
     <geom name="floor" type="plane" size="1 1 0.02" pos="0 0 -0.02" contype="0" conaffinity="0" rgba="0.76 0.79 0.80 1"/>
-    <geom name="contact_table" type="box" size="0.16 0.14 0.02" pos="0.3615 -0.0798 0.4328"
-          material="table" contype="1" conaffinity="1" condim="3"
-          friction="0.8 0.02 0.002" solref="0.008 1" solimp="0.95 0.99 0.001"/>
+    <geom name="contact_wall" type="box" size="0.02 0.22 0.36" pos="0.4215 -0.0798 0.36"
+          material="wall" contype="1" conaffinity="1" condim="3"
+          friction="0.8 0.02 0.002" solref="0.025 1" solimp="0.92 0.98 0.002"/>
 
     <geom type="mesh" mesh="base_link" material="robot"/>
     <body name="link1" pos="-8.416e-05 0 0.08465">
@@ -72,7 +72,7 @@
                       type="mesh" mesh="end_link" material="robot"/>
                 <geom name="ee_collision" pos="0 0 0.15539" type="sphere" size="0.018"
                       rgba="0.95 0.25 0.12 0.35" contype="1" conaffinity="1"
-                      friction="0.8 0.02 0.002" solref="0.008 1" solimp="0.95 0.99 0.001"/>
+                      friction="0.8 0.02 0.002" solref="0.025 1" solimp="0.92 0.98 0.002"/>
                 <site name="ee_site" pos="0 0 0.15539" quat="3.27579e-05 0.707108 -3.27581e-05 0.707105"
                       type="sphere" size="0.008" rgba="0.95 0.20 0.08 1"/>
               </body>
@@ -82,7 +82,7 @@
       </body>
     </body>
 
-    <camera name="overview" pos="0.78 -0.88 0.68" xyaxes="0.71 0.71 0 -0.30 0.30 0.91"/>
+    <camera name="overview" pos="-0.35 -0.75 0.65" xyaxes="0.773 -0.635 0 0.201 0.245 0.949"/>
   </worldbody>
 
   <keyframe>

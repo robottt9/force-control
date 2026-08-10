@@ -54,10 +54,10 @@ def plot_result(
         "limit": "#6b747c",
     }
 
-    axes[0].plot(t, values[:, idx["ee_z_m"]] * 1000.0, color=colors["position"], lw=1.7, label="末端 z")
-    axes[0].plot(t, values[:, idx["target_z_m"]] * 1000.0, color=colors["target"], lw=1.3, ls="--", label="参考 z")
-    surface_center = (values[:, idx["surface_z_m"]] + cfg.contact_radius) * 1000.0
-    axes[0].plot(t, surface_center, color=colors["limit"], lw=1.0, ls=":", label="接触面（球心）")
+    axes[0].plot(t, values[:, idx["ee_x_m"]] * 1000.0, color=colors["position"], lw=1.7, label="末端 x")
+    axes[0].plot(t, values[:, idx["target_x_m"]] * 1000.0, color=colors["target"], lw=1.3, ls="--", label="参考 x")
+    contact_center = (values[:, idx["surface_x_m"]] - cfg.contact_radius) * 1000.0
+    axes[0].plot(t, contact_center, color=colors["limit"], lw=1.0, ls=":", label="墙面接触位置（球心）")
     axes[0].set_ylabel("位置 / mm")
     axes[0].legend(loc="best", ncol=3)
 
@@ -78,11 +78,12 @@ def plot_result(
     for axis in axes:
         axis.axvline(cfg.hold_duration, color="#8d979d", lw=0.8, ls=":")
         axis.axvline(cfg.approach_end, color="#8d979d", lw=0.8, ls=":")
+        axis.axvline(cfg.contact_start_time, color="#8d979d", lw=0.8, ls=":")
         axis.axvline(cfg.force_step_time, color="#8d979d", lw=0.8, ls=":")
         axis.grid(True, color="#dce2e5", lw=0.65)
         axis.spines[["top", "right"]].set_visible(False)
 
-    fig.suptitle("reBot Arm B601-DM：MuJoCo 混合位置/力控制", fontsize=15, fontweight="bold")
+    fig.suptitle("reBot Arm B601-DM：竖直墙面混合位置/力控制", fontsize=15, fontweight="bold")
     fig.tight_layout(rect=(0.02, 0.02, 0.99, 0.96))
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -96,8 +97,8 @@ def render_snapshot(result: SimulationResult, output_path: str | Path) -> Path:
     data = mujoco.MjData(model)
     data.qpos[:] = result.final_data.qpos
     data.qvel[:] = result.final_data.qvel
-    table_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "contact_table")
-    model.geom_pos[table_id] = result.table_position
+    wall_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "contact_wall")
+    model.geom_pos[wall_id] = result.wall_position
     mujoco.mj_forward(model, data)
 
     renderer = mujoco.Renderer(model, height=720, width=960)
